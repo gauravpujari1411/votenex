@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="VoteNex - a smart digital election portal with hash-chained ballots, receipt verification and live analytics (college demo).">
+<title>VoteNex | Smart Election Portal</title>
+<style>
+:root{--bg:#050c19;--bg2:#0a1528;--card:#0e1b31;--card2:#13243f;--line:rgba(160,190,230,.15);--text:#eef3fb;--muted:#9aacc4;--a1:#52e6cf;--a2:#7b8cff;--gold:#f2c46d;--ok:#46d9a0;--bad:#ff6f83;--warn:#ffc569;--shadow:0 20px 60px rgba(0,0,0,.35);--r:20px;color-scheme:dark}
+html[data-theme=light]{--bg:#f2f5fa;--bg2:#e9eef6;--card:#ffffff;--card2:#f4f7fc;--line:rgba(20,40,80,.14);--text:#10203a;--muted:#52667f;--a1:#0b9c88;--a2:#4a5fe0;--gold:#a8680b;--ok:#0f9f6a;--bad:#d0344b;--warn:#a86a00;--shadow:0 16px 40px rgba(20,40,80,.1);color-scheme:light}
+*{box-sizing:border-box}
+html{font-size:16px;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);line-height:1.5;
+ background:radial-gradient(900px 520px at 8% -6%,color-mix(in srgb,var(--a2) 24%,transparent),transparent 62%),radial-gradient(760px 460px at 98% 0%,color-mix(in srgb,var(--gold) 15%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--gold);color:#1b2638;padding:8px 14px;border-radius:8px;z-index:100}.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px clamp(16px,4vw,56px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.05rem;letter-spacing:.08em;cursor:pointer}
+.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:1.3rem;font-weight:900;color:#1b2638;background:linear-gradient(140deg,#f8d58f,var(--gold));box-shadow:0 8px 24px color-mix(in srgb,var(--gold) 35%,transparent)}
+.brand .accent{color:var(--a1)}
+nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-left:12px}
+.navbtn{background:transparent;border:0;color:var(--muted);padding:9px 13px;border-radius:10px;font-weight:700;font-size:.85rem;cursor:pointer;transition:.18s}
+.navbtn:hover{color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+.navbtn.active{color:var(--text);background:color-mix(in srgb,var(--text) 10%,transparent);box-shadow:inset 0 -2px var(--gold)}
+.tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.iconbtn,.tools select{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 10px;font-weight:800;font-size:.8rem;cursor:pointer;min-height:36px}
+.chip{display:inline-flex;gap:8px;align-items:center;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);padding:6px 11px;border-radius:99px;font-size:.78rem;font-weight:800}
+
+/* buttons & forms */
+button{cursor:pointer}
+.primary,.secondary,.danger,.ghost{border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:.88rem;min-height:44px;transition:transform .15s,filter .15s,box-shadow .15s}
+.primary{color:#1b2638;background:linear-gradient(120deg,#f8d58f,#e5a94c);box-shadow:0 8px 22px rgba(229,169,76,.25)}
+.secondary{background:var(--card2);border:1px solid var(--line);color:var(--text)}
+.danger{background:color-mix(in srgb,var(--bad) 18%,var(--card2));border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);color:var(--text)}
+.ghost{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+.primary:hover,.secondary:hover,.danger:hover{transform:translateY(-1px);filter:brightness(1.07)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none!important;filter:none!important}
+label{display:block;font-size:.76rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);outline:none;margin-bottom:14px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 20%,transparent)}
+input[type=range]{padding:0;margin:0 0 14px;accent-color:var(--gold);background:none;border:0}
+input[type=checkbox]{width:auto;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row.end{justify-content:flex-end;margin-top:18px}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* layout */
+main{width:min(1240px,92vw);margin:32px auto 70px}
+.panel{background:linear-gradient(150deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3vw,32px);margin-top:20px;box-shadow:var(--shadow)}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.panel-head h2{font-size:clamp(1.35rem,2.6vw,1.9rem)}
+.panel h3{font-size:1.1rem;margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.panel h3:before{content:"";width:5px;height:20px;border-radius:6px;background:linear-gradient(var(--gold),var(--a1))}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two>.panel{margin-top:20px}
+.notice{padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--a2) 10%,var(--card2));border:1px solid color-mix(in srgb,var(--a2) 30%,var(--line));font-size:.88rem;line-height:1.6;margin-top:14px}
+.notice.warn{background:color-mix(in srgb,var(--warn) 12%,var(--card2));border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.notice.bad{background:color-mix(in srgb,var(--bad) 12%,var(--card2));border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.notice.ok{background:color-mix(in srgb,var(--ok) 12%,var(--card2));border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--a1) 14%,transparent);color:var(--a1);border:1px solid color-mix(in srgb,var(--a1) 35%,transparent)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.eyebrow{color:var(--gold);font-size:.7rem;font-weight:900;letter-spacing:.22em;text-transform:uppercase}
+.mono,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.7fr);gap:20px}
+.hero-copy,.hero-card{position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.hero-copy{padding:clamp(28px,5vw,60px);min-height:440px;display:flex;flex-direction:column;justify-content:center;gap:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--card) 92%,#000) 0%,var(--card2) 100%)}
+.hero-copy>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(2.6rem,6vw,4.9rem);line-height:.98;letter-spacing:-.045em;max-width:12ch}
+.hero h1 .grad{background:linear-gradient(100deg,var(--gold),var(--a1) 60%,var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{max-width:560px;color:var(--muted);font-size:1.02rem;line-height:1.8}
+.pill{align-self:flex-start;padding:7px 13px;border-radius:99px;font-size:.66rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.orb{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55;z-index:0;animation:float 14s ease-in-out infinite}
+.o1{width:320px;height:320px;right:-80px;top:-90px;background:var(--a2)}.o2{width:260px;height:260px;right:120px;bottom:-120px;background:var(--a1);animation-delay:-6s;opacity:.35}
+.hero-copy:after{content:"";position:absolute;inset:0;z-index:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 80% 20%,#000,transparent 65%);-webkit-mask-image:radial-gradient(circle at 80% 20%,#000,transparent 65%);opacity:.7}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,24px)}}
+.hero-card{padding:26px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(160deg,var(--card2),var(--card))}
+.phase-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cdlabel{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cd div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 4px;text-align:center}
+.cd b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,Consolas,monospace}
+.cd small{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.mini-stats div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.mini-stats strong{display:block;font-size:1.55rem;line-height:1.1}
+.mini-stats span{font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* ledger strip */
+.ledger-strip{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:20px 24px}
+.chain{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.blk{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.blk small{color:var(--muted);font-weight:800;font-size:.66rem}.blk code{font-size:.78rem;color:var(--a1)}
+.blk.head{border-color:color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--gold) 18%,transparent)}
+.link{color:var(--muted)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.cell{grid-column:span 2;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:22px;transition:transform .2s,border-color .2s}
+.cell:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
+.cell.wide{grid-column:span 3}
+.cell .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.25rem;margin-bottom:14px;background:linear-gradient(140deg,color-mix(in srgb,var(--gold) 28%,transparent),color-mix(in srgb,var(--a1) 22%,transparent))}
+.cell h4{font-size:1.02rem;margin-bottom:6px}.cell p{color:var(--muted);font-size:.88rem;line-height:1.65}
+.num{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:900;margin-bottom:12px;color:#1b2638;background:linear-gradient(140deg,#f8d58f,var(--gold))}
+
+/* stepper */
+.stepper{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.step{flex:1;min-width:130px;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);color:var(--muted);font-size:.82rem;font-weight:800}
+.step span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;background:var(--card2);border:1px solid var(--line)}
+.step.cur{color:var(--text);border-color:var(--gold)}.step.cur span{background:var(--gold);color:#1b2638;border-color:var(--gold)}
+.step.done{color:var(--ok)}.step.done span{background:var(--ok);color:#06251a;border-color:var(--ok)}
+
+/* candidates */
+.cand{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:14px;display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s}
+.cand:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--gold) 50%,transparent);box-shadow:var(--shadow)}
+.cphoto{width:100%;height:200px;border-radius:16px;object-fit:cover;display:block;margin-bottom:14px}
+.avatar{width:100%;height:200px;border-radius:16px;display:grid;place-items:center;font-size:3rem;font-weight:900;color:#fff;margin-bottom:14px;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.cand h3{font-size:1.2rem;margin:0 0 2px}.cand h3:before{display:none}
+.cand .role{color:var(--gold);font-weight:800;font-size:.78rem;letter-spacing:.04em;margin-bottom:8px}
+.cand .about{color:var(--muted);font-size:.88rem;line-height:1.6;margin-bottom:10px}
+.cand details{font-size:.85rem;color:var(--muted);margin-bottom:10px}.cand summary{cursor:pointer;color:var(--a1);font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chipx{font-size:.7rem;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+.cand .spacer{flex:1}
+.cmp{display:flex;gap:8px;align-items:center;font-size:.78rem;text-transform:none;letter-spacing:0;margin:0 0 10px;color:var(--muted);cursor:pointer}
+.cand button.primary,.cand button.secondary{width:100%}
+.cmpbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:15;background:var(--card);border:1px solid var(--gold);border-radius:99px;padding:10px 12px 10px 22px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow)}
+
+/* results */
+.bar{height:12px;background:var(--bg2);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.fill{height:100%;border-radius:20px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.rrow{margin:16px 0}.rtop{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:.92rem}
+.donutwrap{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.donut{width:190px;height:190px;flex:none}
+.legend{display:grid;gap:8px;min-width:200px}.legend div{display:flex;align-items:center;gap:9px;font-size:.88rem}.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.leader{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 20%,var(--card2)),var(--card2));border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);margin-bottom:22px}
+.leader .crown{font-size:1.9rem}
+.sealed{text-align:center;padding:50px 20px}.sealed .lock{font-size:3.2rem;margin-bottom:10px}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.kpi{background:linear-gradient(150deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:20px;padding:20px}
+.kpi span{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.kpi strong{display:block;font-size:2.1rem;line-height:1.15;margin-top:4px}
+
+/* admin */
+.atabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow-x:auto}
+.atab{border:0;background:transparent;color:var(--muted);padding:10px 16px;border-radius:11px;font-weight:800;font-size:.84rem;white-space:nowrap}
+.atab.active{background:linear-gradient(120deg,#f8d58f,#e5a94c);color:#1b2638}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);margin-top:10px;font-size:.88rem}
+.item .btns{display:flex;gap:6px;flex-wrap:wrap}.item button{padding:8px 12px;min-height:36px;font-size:.78rem}
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;display:block;overflow-x:auto}
+.tbl th,.tbl td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.switch{display:flex;gap:12px;align-items:center;cursor:pointer;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--text);font-weight:600}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch span{width:46px;height:26px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);position:relative;transition:.2s;flex:none}
+.switch span:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:.2s}
+.switch input:checked+span{background:color-mix(in srgb,var(--ok) 35%,var(--bg2));border-color:var(--ok)}.switch input:checked+span:after{left:23px;background:var(--ok)}
+.switch input:focus-visible+span{outline:2px solid var(--a1);outline-offset:2px}
+.range{display:grid;grid-template-columns:150px 1fr 24px;gap:10px;align-items:center;font-size:.85rem;margin-bottom:2px}.range b{text-align:right}
+
+/* quiz */
+.qitem{padding:16px 0;border-bottom:1px solid var(--line)}.qitem:last-child{border:0}
+.qscale{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:-6px}
+.match{display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);margin-top:12px}
+.match.top{border-color:var(--gold);background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 14%,var(--bg2)),var(--bg2))}
+.match .mini{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:900;color:#fff}
+.pct{font-size:1.5rem;font-weight:900}
+
+/* modal / toast */
+.modal-back{position:fixed;inset:0;z-index:50;background:rgba(3,8,18,.66);backdrop-filter:blur(6px);display:none;place-items:center;padding:18px}
+.modal-back.show{display:grid}
+.modal-box{width:min(560px,100%);max-height:92vh;overflow:auto;background:linear-gradient(150deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:26px;padding:28px;box-shadow:var(--shadow);animation:pop .25s ease}
+.modal-box.wide{width:min(880px,100%)}
+.modal-box h3{font-size:1.35rem;margin-bottom:10px}.modal-box h3:before{display:none}
+@keyframes pop{from{transform:scale(.94) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--card2);border:1px solid var(--line);padding:13px 20px;border-radius:14px;box-shadow:var(--shadow);z-index:80;transition:.25s;max-width:90vw;font-size:.9rem;font-weight:600}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hold{position:relative;overflow:hidden;width:100%;user-select:none;-webkit-user-select:none;touch-action:none}
+.hold .holdfill{position:absolute;inset:0;background:rgba(255,255,255,.4);transform:scaleX(0);transform-origin:left}
+.hold .holdlabel{position:relative}
+.sms{background:var(--bg2);border:1px dashed var(--gold);border-radius:14px;padding:12px 16px;margin:12px 0;font-size:.9rem}
+.sms b{font-size:1.3rem;letter-spacing:.3em;color:var(--gold);font-family:ui-monospace,Menlo,Consolas,monospace}
+.receipt{text-align:center}.receipt svg{width:110px;height:110px;border-radius:20px;margin:6px auto 12px;display:block}
+.rcode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.35rem;font-weight:800;letter-spacing:.08em;color:var(--gold);word-break:break-all}
+.tick{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:2rem;color:#06251a;background:var(--ok);animation:pop .4s ease}
+.cmptbl th,.cmptbl td{white-space:normal;vertical-align:top}
+footer{text-align:center;color:var(--muted);padding:0 20px 34px;font-size:.74rem;letter-spacing:.14em}
+footer .navbtn{border:1px solid var(--line);margin-top:10px}
+#printArea{display:none}
+
+@media(max-width:900px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.bento{grid-template-columns:repeat(2,1fr)}.cell,.cell.wide{grid-column:span 1}.two{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){header{gap:8px}nav{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto}.navbtn{white-space:nowrap}.tools{margin-left:0}.grid,.formrow,.bento{grid-template-columns:1fr}.hero-copy{min-height:380px}.range{grid-template-columns:110px 1fr 20px}.cmpbar{width:92vw;justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#111;font-family:Arial,sans-serif;padding:24px}#printArea table{width:100%;border-collapse:collapse}#printArea td,#printArea th{border:1px solid #bbb;padding:8px;text-align:left}body{background:#fff}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <div class="brand" onclick="go('home')" role="button" tabindex="0" aria-label="VoteNex home"><div class="logo" id="siteLogo">✓</div><span id="siteBrand">VOTE<span class="accent">NEX</span></span></div>
+ <nav id="publicNav" aria-label="Main navigation">
+  <button class="navbtn" data-page="home" data-i18n="nav_home">Home</button>
+  <button class="navbtn" data-page="vote" data-i18n="nav_vote">Cast Vote</button>
+  <button class="navbtn" data-page="match" data-i18n="nav_match">Match Quiz</button>
+  <button class="navbtn" data-page="results" data-i18n="nav_results">Results</button>
+  <button class="navbtn" data-page="verify" data-i18n="nav_verify">Verify Receipt</button>
+  <button class="navbtn" data-page="account" data-i18n="nav_login">Voter Login</button>
+ </nav>
+ <nav id="adminNav" class="hidden" aria-label="Admin navigation">
+  <button class="navbtn active" onclick="openAdmin()">Admin Dashboard</button>
+  <button class="navbtn" onclick="go('home')">View Public Site</button>
+  <button class="navbtn" onclick="adminLogout()">Logout</button>
+ </nav>
+ <div class="tools">
+  <span id="sessionChip" class="chip hidden" aria-live="polite"></span>
+  <select id="langSel" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+  <button class="iconbtn" id="fsDown" title="Smaller text" aria-label="Smaller text">A−</button>
+  <button class="iconbtn" id="fsUp" title="Larger text" aria-label="Larger text">A+</button>
+  <button class="iconbtn" id="themeBtn" title="Toggle dark / light" aria-label="Toggle theme">◐</button>
+ </div>
+</header>
+
+<main id="main">
+
+<!-- HOME -->
+<section id="home" class="page">
+ <div class="hero">
+  <div class="hero-copy">
+   <span class="pill">Smart election portal • Demo 2026</span>
+   <h1 id="heroHeading"></h1>
+   <p class="lead" id="heroDescription"></p>
+   <div class="cta-row"><button class="primary" data-go="vote" data-i18n="cta_explore">Explore candidates →</button><button class="secondary" data-go="match" data-i18n="cta_match">Find my match</button></div>
+   <div class="orb o1"></div><div class="orb o2"></div>
+  </div>
+  <aside class="hero-card" aria-label="Election status">
+   <div class="eyebrow">Election status</div>
+   <div class="phase-row"><span class="tag" id="phaseTag">—</span><span class="muted" id="elTitle"></span></div>
+   <div class="cdlabel" id="cdLabel"></div>
+   <div class="cd" id="cd"><div><b id="cdD">--</b><small>Days</small></div><div><b id="cdH">--</b><small>Hrs</small></div><div><b id="cdM">--</b><small>Min</small></div><div><b id="cdS">--</b><small>Sec</small></div></div>
+   <div class="mini-stats">
+    <div><strong id="stCands">0</strong><span>Candidates</span></div>
+    <div><strong id="stVotes">0</strong><span>Votes cast</span></div>
+    <div><strong id="stTurnout">0%</strong><span>Turnout</span></div>
+    <div><strong id="stBlocks">0</strong><span>Ledger blocks</span></div>
+   </div>
+  </aside>
+ </div>
+
+ <div class="panel ledger-strip">
+  <div><div class="eyebrow">Live tamper-evident ledger</div><div class="chain" id="miniChain" style="margin-top:10px"></div></div>
+  <div style="text-align:right"><span id="chainBadge" class="tag ok">Chain verified</span><div class="muted" style="font-size:.78rem;margin-top:6px">Each ballot is cryptographically linked to the one before it.</div></div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head"><h2>Built for trust</h2><span class="muted">Smart-voting features</span></div>
+  <div class="bento">
+   <div class="cell wide"><div class="ico">⛓</div><h4>Hash-chained ballots</h4><p>Every vote becomes a block that contains the hash of the previous block. Editing any past ballot breaks the chain, and the admin audit panel shows exactly where.</p></div>
+   <div class="cell wide"><div class="ico">🕶</div><h4>Anonymous by design</h4><p>The ledger stores the choice but never the voter. A separate, salted hash only remembers that an ID has voted, so double voting is blocked without linking a person to a ballot.</p></div>
+   <div class="cell"><div class="ico">🧾</div><h4>Verifiable receipt</h4><p>After voting you get a receipt code. Paste it on the Verify page to prove your ballot was counted, without revealing your choice.</p></div>
+   <div class="cell"><div class="ico">🎯</div><h4>Candidate match quiz</h4><p>Tell VoteNex what matters to you and see which manifestos line up. Informational only, your vote stays your own.</p></div>
+   <div class="cell"><div class="ico">✋</div><h4>Hold to confirm</h4><p>Ballots are submitted by pressing and holding, which prevents accidental or rushed taps.</p></div>
+   <div class="cell"><div class="ico">📱</div><h4>OTP + idle timeout</h4><p>Sign-in uses a one-time code and the session ends automatically after 3 idle minutes.</p></div>
+   <div class="cell"><div class="ico">📊</div><h4>Smart alerts</h4><p>The admin dashboard flags vote bursts, chain problems, default passwords and pending verifications.</p></div>
+   <div class="cell"><div class="ico">🌐</div><h4>Multilingual and accessible</h4><p>English, हिन्दी and मराठी navigation, adjustable text size and a light/dark theme.</p></div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head"><h2>How it works</h2><span class="muted">4 simple steps</span></div>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+   <div class="cell" style="grid-column:auto"><div class="num">1</div><h4>Sign in</h4><p>Use your voter name and approved voter ID.</p></div>
+   <div class="cell" style="grid-column:auto"><div class="num">2</div><h4>Verify</h4><p>Enter the one-time code to prove it's you.</p></div>
+   <div class="cell" style="grid-column:auto"><div class="num">3</div><h4>Choose</h4><p>Review profiles, compare, then hold to confirm.</p></div>
+   <div class="cell" style="grid-column:auto"><div class="num">4</div><h4>Verify receipt</h4><p>Keep your code and check it anytime.</p></div>
+  </div>
+ </div>
+ <div class="notice">Demo notice: this single-file version keeps all data in this browser using localStorage. It is meant for learning and college demonstrations, not for real or public elections. Real elections need a secure server, audited identity checks and a proper database.</div>
+</section>
+
+<!-- VOTE -->
+<section id="vote" class="page hidden">
+ <div class="panel">
+  <div class="panel-head"><h2>Meet the candidates</h2><span class="tag" id="voteTag">Choose one candidate</span></div>
+  <div class="stepper" id="stepperVote"></div>
+  <div id="voteBanner" class="notice" style="margin:0 0 20px"></div>
+  <div id="candGrid" class="grid"></div>
+ </div>
+ <div class="cmpbar hidden" id="cmpBar"><span><b id="cmpCount">0</b> selected</span><button class="primary" onclick="openCompare()">Compare</button><button class="ghost" onclick="clearCompare()">Clear</button></div>
+</section>
+
+<!-- MATCH -->
+<section id="match" class="page hidden">
+ <div class="panel" style="max-width:820px;margin-inline:auto">
+  <div class="panel-head"><h2>Candidate match quiz</h2><span class="tag">Private · nothing is saved</span></div>
+  <p class="muted">Rate how important each topic is to you. VoteNex compares your answers with each candidate's stated priorities.</p>
+  <div id="quizForm"></div>
+  <div class="row end"><button class="primary" onclick="runQuiz()">Show my matches</button></div>
+  <div id="quizResult"></div>
+  <div class="notice">Matches are a guide based on the priorities each candidate has published. Read their manifestos and decide for yourself.</div>
+ </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" class="page hidden"><div id="resultsWrap"></div></section>
+
+<!-- VERIFY -->
+<section id="verify" class="page hidden">
+ <div class="panel" style="max-width:760px;margin-inline:auto">
+  <div class="panel-head"><h2>Verify your receipt</h2><span class="tag">Public check</span></div>
+  <p class="muted" style="margin-bottom:16px">Paste the receipt code you received after voting. VoteNex will confirm your ballot is in the ledger and that the chain is intact. Your choice is never shown.</p>
+  <label for="receiptInput">Receipt code</label>
+  <input id="receiptInput" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+  <button class="primary" onclick="verifyReceipt()">Verify receipt</button>
+  <div id="verifyResult"></div>
+  <div id="chainStatus" class="notice"></div>
+ </div>
+</section>
+
+<!-- ACCOUNT -->
+<section id="account" class="page hidden">
+ <div class="panel" style="max-width:700px;margin-inline:auto">
+  <div class="panel-head"><h2>Voter login</h2><span class="tag">Voter portal</span></div>
+  <div class="stepper" id="stepperAcc"></div>
+  <div id="loginStep1">
+   <div class="formrow"><div><label for="voterName">Full name</label><input id="voterName" placeholder="Enter your full name" autocomplete="off"></div><div><label for="voterId">Voter ID</label><input id="voterId" placeholder="e.g. VOTER1001" autocomplete="off"></div></div>
+   <button class="primary" onclick="login()" data-i18n="btn_continue">Continue</button>
+   <div id="loginStatus" class="notice">Enter the full name and Voter ID registered by the administrator. Your account must be marked Verified.</div>
+   <div id="demoHint" class="notice warn"></div>
+  </div>
+  <div id="loginStep2" class="hidden">
+   <h3 style="margin-bottom:4px">Enter your one-time code</h3>
+   <p class="muted">We "sent" a 6-digit code to your registered phone. In this demo it appears below instead of arriving by SMS.</p>
+   <div class="sms" id="otpSms"></div>
+   <label for="otpInput">6-digit code</label>
+   <input id="otpInput" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" style="letter-spacing:.4em;font-size:1.3rem;text-align:center">
+   <div class="row"><button class="primary" onclick="verifyOtp()">Verify and sign in</button><button class="secondary" onclick="cancelOtp()">Back</button><span class="muted" id="otpTimer" style="margin-left:auto"></span></div>
+   <div id="otpStatus" class="notice">The code expires in 2 minutes. You have 3 attempts.</div>
+  </div>
+  <div id="loginDone" class="hidden">
+   <div class="notice ok" id="doneInfo"></div>
+   <div class="row" style="margin-top:16px"><button class="primary" data-go="vote">Go to ballot →</button><button class="secondary" id="myReceiptBtn" onclick="showMyReceipt()">View my receipt</button><button class="danger" onclick="logout()">Sign out</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="page hidden">
+ <div id="adminLoginBox" class="panel" style="max-width:600px;margin-inline:auto">
+  <div class="panel-head"><h2>Admin portal login</h2><span class="tag warn">Restricted access</span></div>
+  <label for="adminEmail">Admin username / email</label><input id="adminEmail" placeholder="Enter admin username" autocomplete="username">
+  <label for="adminPassword">Password</label><input id="adminPassword" type="password" placeholder="Enter admin password" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()">
+  <button class="primary" onclick="adminLogin()">Login as Admin</button>
+  <div id="adminStatus" class="notice">Administrator sign-in required. After 3 wrong attempts the form locks for 30 seconds.</div>
+  <div class="notice warn">Demo security note: admin checks run in browser JavaScript, so they can be bypassed. A real deployment must authenticate on a secure server.</div>
+ </div>
+
+ <div id="adminDashboard" class="hidden">
+  <div class="atabs" role="tablist">
+   <button class="atab active" data-atab="ov">Overview</button><button class="atab" data-atab="cand">Candidates</button><button class="atab" data-atab="elec">Elections</button><button class="atab" data-atab="vot">Voters</button><button class="atab" data-atab="sec">Security &amp; audit</button><button class="atab" data-atab="set">Settings</button>
+  </div>
+
+  <div class="apanel" id="ap-ov">
+   <div class="kpis">
+    <div class="kpi"><span>Votes cast</span><strong id="kVotes">0</strong></div>
+    <div class="kpi"><span>Registered voters</span><strong id="kReg">0</strong></div>
+    <div class="kpi"><span>Verified voters</span><strong id="kVer">0</strong></div>
+    <div class="kpi"><span>Turnout</span><strong id="kTurn">0%</strong></div>
+   </div>
+   <div class="two">
+    <div class="panel"><h3>Election control</h3>
+     <p class="muted" style="margin-bottom:12px">Status: <span id="ovPhase" class="tag"></span> <span id="ovTitle" class="muted"></span></p>
+     <div class="row"><button class="primary" onclick="setOpen(true)">Start / open</button><button class="danger" onclick="setOpen(false)">Stop / close</button></div>
+     <div style="margin-top:18px"><label class="switch"><input type="checkbox" id="ovPublish" onchange="setPublic(this.checked)"><span></span>Publish live results to voters</label></div>
+    </div>
+    <div class="panel"><h3>Smart alerts</h3><div id="ovAlerts"></div></div>
+   </div>
+   <div class="two">
+    <div class="panel"><h3>Votes over time</h3><div id="ovChart"></div></div>
+    <div class="panel"><h3>Live results</h3><div id="ovResults"></div></div>
+   </div>
+   <div class="panel"><h3>Reports</h3><div class="row"><button class="secondary" onclick="downloadCSV()">Export CSV (Excel)</button><button class="secondary" onclick="printReport()">Download / print PDF</button><button class="secondary" onclick="exportLedger()">Export ledger (JSON)</button></div></div>
+  </div>
+
+  <div class="apanel hidden" id="ap-cand">
+   <div class="panel"><h3>Add / edit candidate</h3>
+    <input id="cId" type="hidden">
+    <div class="formrow"><div><label for="cName">Name</label><input id="cName" placeholder="Candidate full name"></div><div><label for="cRole">Role</label><input id="cRole" placeholder="Candidate for President"></div></div>
+    <div class="formrow"><div><label for="cSym">Initials</label><input id="cSym" maxlength="5" placeholder="AB"></div><div><label for="cPhoto">Photo URL (https)</label><input id="cPhoto" placeholder="https://example.com/photo.jpg"></div></div>
+    <label for="cAbout">Short description</label><input id="cAbout" placeholder="One-line summary">
+    <label for="cManifesto">Manifesto</label><textarea id="cManifesto" rows="3"></textarea>
+    <label>Priorities (1 = low, 5 = high) used by the match quiz</label><div id="cPri"></div>
+    <div class="row" style="margin-top:8px"><button class="primary" onclick="saveCandidate()">Save candidate</button><button class="secondary" onclick="clearCandidateForm()">Clear</button></div>
+   </div>
+   <div class="panel"><h3>Candidates</h3><div id="candAdminList"></div></div>
+  </div>
+
+  <div class="apanel hidden" id="ap-elec">
+   <div class="panel"><h3>Create election (timer)</h3>
+    <label for="elTitleIn">Election title</label><input id="elTitleIn" placeholder="College Election 2026">
+    <div class="formrow"><div><label for="elStart">Start date &amp; time</label><input id="elStart" type="datetime-local"></div><div><label for="elEnd">End date &amp; time</label><input id="elEnd" type="datetime-local"></div></div>
+    <button class="primary" onclick="createElection()">Create election</button>
+    <div class="notice">The timer is browser-based. Voting opens and closes automatically while any VoteNex page is open; it is not a server scheduler.</div>
+   </div>
+   <div class="panel"><h3>Elections</h3><div id="elAdminList"></div></div>
+   <div class="panel"><h3>Election history</h3><div id="historyList"></div></div>
+  </div>
+
+  <div class="apanel hidden" id="ap-vot">
+   <div class="panel"><h3>Add voter</h3>
+    <div class="formrow"><div><label for="vName">Full name</label><input id="vName" placeholder="Full name"></div><div><label for="vId">Voter ID</label><input id="vId" placeholder="VOTER1001"></div></div>
+    <label for="vEmail">Email (optional)</label><input id="vEmail" type="email" placeholder="voter@example.com">
+    <div class="row"><button class="primary" onclick="addVoter()">Add voter</button></div>
+   </div>
+   <div class="panel"><h3>Bulk import</h3>
+    <label for="bulkText">One voter per line: name, voter ID, email (optional)</label>
+    <textarea id="bulkText" rows="4" placeholder="Riya Kulkarni, VOTER2001, riya@example.com&#10;Omkar Jadhav, VOTER2002"></textarea>
+    <div class="row"><label class="switch" style="margin:0"><input type="checkbox" id="bulkVerified"><span></span>Mark as verified</label><button class="primary" onclick="bulkImport()" style="margin-left:auto">Import</button></div>
+   </div>
+   <div class="panel"><h3>Voters</h3>
+    <div class="row" style="margin-bottom:6px"><input id="vSearch" placeholder="Search name or ID" style="flex:1;margin:0" oninput="renderVoters()"><button class="secondary" onclick="verifyAll()">Verify all pending</button></div>
+    <div id="voterAdminList"></div>
+   </div>
+  </div>
+
+  <div class="apanel hidden" id="ap-sec">
+   <div class="two">
+    <div class="panel"><h3>Ledger integrity</h3>
+     <div id="chainReport" class="notice"></div>
+     <div class="row" style="margin-top:14px"><button class="primary" onclick="runAudit()">Verify chain now</button><button class="secondary" onclick="simulateTamper()">Simulate tampering</button></div>
+     <div id="tamperResult"></div>
+    </div>
+    <div class="panel"><h3>Admin security</h3>
+     <div id="twoFactorStatus" class="notice" style="margin-top:0"></div>
+     <div class="row" style="margin:14px 0"><button class="secondary" onclick="toggleTwoFactor()">Enable / disable demo 2FA</button></div>
+     <label for="newAdminUsername">New admin username</label><input id="newAdminUsername" autocomplete="off">
+     <label for="newAdminPassword">New password (6+ characters)</label><input id="newAdminPassword" type="password" autocomplete="new-password">
+     <button class="primary" onclick="changeAdminCredentials()">Update admin login</button>
+    </div>
+   </div>
+   <div class="panel"><h3>Latest ballots (anonymous)</h3><div id="ledgerTable"></div></div>
+   <div class="panel"><h3>Admin activity</h3><div id="activityLogList"></div></div>
+  </div>
+
+  <div class="apanel hidden" id="ap-set">
+   <div class="panel"><h3>Website settings</h3>
+    <div class="formrow"><div><label for="setSiteName">Website name</label><input id="setSiteName" placeholder="VoteNex"></div><div><label for="setLogo">Logo symbol</label><input id="setLogo" maxlength="5" placeholder="✓"></div></div>
+    <label for="setHeading">Home heading (new line = second colored line)</label><textarea id="setHeading" rows="2"></textarea>
+    <label for="setDesc">Home description</label><textarea id="setDesc" rows="2"></textarea>
+    <div class="row" style="margin-bottom:14px"><label class="switch" style="margin:0"><input type="checkbox" id="setHints"><span></span>Show demo login hint to voters</label></div>
+    <div class="row" style="margin-bottom:14px"><label class="switch" style="margin:0"><input type="checkbox" id="setPublic" onchange="setPublic(this.checked)"><span></span>Publish live results to voters</label></div>
+    <button class="primary" onclick="saveSettings()">Save settings</button>
+   </div>
+   <div class="panel"><h3>Voter notifications</h3>
+    <label for="noticeText">Message</label><input id="noticeText" placeholder="Election results are now available">
+    <button class="secondary" onclick="prepareNotice()">Prepare email draft</button>
+    <div id="noticeStatus" class="notice">VoteNex cannot send email from the browser. It prepares a draft addressed to voters who have an email on file.</div>
+   </div>
+   <div class="panel"><h3>Danger zone</h3>
+    <div class="row"><button class="danger" onclick="resetVotes()">Clear votes &amp; ledger</button><button class="danger" onclick="factoryReset()">Factory reset everything</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <span id="footBrand">VOTENEX</span> • SMART VOTER PORTAL
+ <div><button class="navbtn" onclick="openAdmin()">Administrator access</button></div>
+</footer>
+
+<div id="printArea"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modalBack" class="modal-back" role="dialog" aria-modal="true"><div id="modalBox" class="modal-box"></div></div>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={g(k,d){try{const v=localStorage.getItem('vn2_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('vn2_'+k,JSON.stringify(v))}catch(e){}}};
+const legacy=k=>{try{return JSON.parse(localStorage.getItem('votenex_'+k))}catch(e){return null}};
+
+/* SHA-256 (synchronous, so the ledger works on file:// too) */
+function sha256(ascii){
+ const rr=(v,a)=>(v>>>a)|(v<<(32-a)),mp=Math.pow,mx=mp(2,32);
+ let result='',words=[],len=ascii.length*8,hash=[],k=[],pc=0,comp={};
+ for(let c=2;pc<64;c++){if(!comp[c]){for(let i=0;i<313;i+=c)comp[i]=c;hash[pc]=(mp(c,.5)*mx)|0;k[pc++]=(mp(c,1/3)*mx)|0}}
+ ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';
+ for(let i=0;i<ascii.length;i++){const j=ascii.charCodeAt(i);words[i>>2]|=j<<((3-i)%4)*8}
+ words[words.length]=((len/mx)|0);words[words.length]=len;
+ for(let j=0;j<words.length;){
+  const w=words.slice(j,j+=16),old=hash;hash=hash.slice(0,8);
+  for(let i=0;i<64;i++){
+   const w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+   const t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^(~e&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+   const t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+   hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;
+  }
+  for(let i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0;
+ }
+ for(let i=0;i<8;i++)for(let j=3;j+1;j--){const b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16)}
+ return result;
+}
+const H=s=>sha256(unescape(encodeURIComponent(String(s))));
+const pwHash=p=>H('votenex-demo|'+p);
+const rand6=()=>{const a=new Uint32Array(1);(window.crypto||{getRandomValues:x=>{x[0]=Math.random()*4294967295}}).getRandomValues(a);return String(100000+a[0]%900000)};
+const normId=v=>String(v??'').trim().toUpperCase().replace(/[\s-]+/g,'');
+const normName=v=>String(v??'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+const isVer=r=>{const v=r?.verified??r?.isVerified??r?.status;const n=String(v??'').trim().toLowerCase();return v===true||n==='true'||n==='verified'||n==='approved'};
+const fmtT=ts=>new Date(ts).toLocaleString();
+const fmtCode=h=>h.slice(0,16).toUpperCase().match(/.{4}/g).join('-');
+const PALETTE=['#f2c46d','#52e6cf','#7b8cff','#ff8fa3','#9be564','#c792ff'];
+
+/* ---------- data ---------- */
+const PRI=[['sports','Sports','Sports & fitness'],['tech','Tech','Technology & innovation'],['welfare','Welfare','Student welfare'],['events','Events','Cultural events'],['green','Green','Sustainability']];
+const INITIAL=[
+ {id:'c1',name:'Aarav Sharma',role:'Candidate for President',symbol:'AS',about:'Focused on student development and campus activities.',priorities:{sports:3,tech:3,welfare:4,events:4,green:2}},
+ {id:'c2',name:'Priya Patil',role:'Candidate for President',symbol:'PP',about:'Committed to student welfare and inclusive events.',priorities:{sports:2,tech:2,welfare:5,events:5,green:4}},
+ {id:'c3',name:'Rohan Deshmukh',role:'Candidate for President',symbol:'RD',about:'Promoting innovation, sports and technical learning.',priorities:{sports:5,tech:5,welfare:2,events:3,green:3}}
+];
+const DEMO_VOTERS=[['Riya Kulkarni','VOTER1001'],['Omkar Jadhav','VOTER1002'],['Sneha More','VOTER1003'],['Kunal Pawar','VOTER1004'],['Isha Joshi','VOTER1005']].map(([name,id])=>({name,id,email:'',verified:true}));
+const DEFAULT_SETTINGS={name:'VoteNex',logo:'✓',heading:'Your vote.\nYour voice.',description:'Welcome to VoteNex, a smart voting-system demo. Sign in, review the candidates and cast a verifiable vote through a simple voter portal.',hints:true};
+const I18N={
+ en:{nav_home:'Home',nav_vote:'Cast Vote',nav_match:'Match Quiz',nav_results:'Results',nav_verify:'Verify Receipt',nav_login:'Voter Login',cta_explore:'Explore candidates →',cta_match:'Find my match',btn_continue:'Continue'},
+ hi:{nav_home:'होम',nav_vote:'मतदान करें',nav_match:'मैच क्विज़',nav_results:'परिणाम',nav_verify:'रसीद जाँचें',nav_login:'मतदाता लॉगिन',cta_explore:'उम्मीदवार देखें →',cta_match:'मेरा मैच खोजें',btn_continue:'आगे बढ़ें'},
+ mr:{nav_home:'मुख्यपृष्ठ',nav_vote:'मतदान करा',nav_match:'जुळवणी क्विझ',nav_results:'निकाल',nav_verify:'पावती तपासा',nav_login:'मतदार लॉगिन',cta_explore:'उमेदवार पहा →',cta_match:'माझी जुळवणी शोधा',btn_continue:'पुढे जा'}
+};
+const DB={};
+const cand=id=>DB.candidates.find(c=>c.id===id);
+const curEl=()=>DB.elections.find(e=>e.id===DB.activeId)||DB.elections[0];
+const verifiedCount=()=>S.verified;
+const turnoutPct=(total)=>{const v=verifiedCount();return v?Math.min(100,Math.round(total/v*100)):0};
+const hasVoted=id=>!!(session&&session.id===id&&session.voted);
+const hue=s=>parseInt(H(s).slice(0,4),16)%360;
+const avatarBg=n=>{const h=hue(n);return`linear-gradient(140deg,hsl(${h},55%,38%),hsl(${(h+50)%360},60%,52%))`};
+function identicon(h){
+ const hu=parseInt(h.slice(0,3),16)%360,bits=parseInt(h.slice(3,11),16);let r='';
+ const rect=(x,y)=>`<rect x="${x}" y="${y}" width="1" height="1"/>`;
+ for(let y=0;y<5;y++)for(let x=0;x<3;x++){if((bits>>(y*3+x))&1){r+=rect(x,y);if(x<2)r+=rect(4-x,y)}}
+ return`<svg viewBox="0 0 5 5" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="5" height="5" fill="hsl(${hu},45%,16%)"/><g fill="hsl(${hu},80%,62%)">${r}</g></svg>`;
+}
+function setNum(el,v,suf=''){
+ if(!el)return;const to=Number(v)||0,from=Number(el.dataset.v||0);el.dataset.v=to;
+ if(from===to||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to+suf;return}
+ const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/500);el.textContent=Math.round(from+(to-from)*p)+suf;if(p<1)requestAnimationFrame(f)})(t0);
+}
+
+/* ---------- UI primitives ---------- */
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200)}
+let modalCb=null;
+function modal(html,cls=''){$('#modalBox').className='modal-box '+cls;$('#modalBox').innerHTML=html;$('#modalBack').classList.add('show');setTimeout(()=>{const f=$('#modalBox').querySelector('input,button');f&&f.focus()},40)}
+function closeModal(){$('#modalBack').classList.remove('show');modalCb=null}
+function askConfirm(title,msg,cb,danger=true){modalCb=cb;modal(`<h3>${esc(title)}</h3><p class="muted">${esc(msg)}</p><div class="row end"><button class="secondary" onclick="closeModal()">Cancel</button><button class="${danger?'danger':'primary'}" onclick="runModalCb()">Confirm</button></div>`)}
+function runModalCb(){const f=modalCb;closeModal();f&&f()}
+function askCode(code,title,cb){modalCb=cb;modal(`<h3>${esc(title)}</h3><p class="muted">Demo two-factor: no SMS is sent, so the code is shown here.</p><div class="sms">Code: <b>${code}</b></div><input id="codeIn" inputmode="numeric" maxlength="6" placeholder="Enter the 6-digit code" onkeydown="if(event.key==='Enter')submitCode('${code}')"><div class="row end"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="submitCode('${code}')">Verify</button></div>`)}
+function submitCode(code){if($('#codeIn').value.trim()===code)runModalCb();else toast('Code did not match.')}
+function bindHold(btn,ms,cb){
+ const fill=btn.querySelector('.holdfill');let t0=0,raf=0,done=false,active=false;
+ const step=()=>{const p=Math.min(1,(performance.now()-t0)/ms);fill.style.transform=`scaleX(${p})`;if(p>=1){done=true;active=false;cb()}else raf=requestAnimationFrame(step)};
+ const start=e=>{if(done||active)return;if(e.type==='keydown'&&(e.repeat||(e.key!==' '&&e.key!=='Enter')))return;e.preventDefault();active=true;t0=performance.now();raf=requestAnimationFrame(step)};
+ const stop=()=>{if(done)return;active=false;cancelAnimationFrame(raf);fill.style.transform='scaleX(0)'};
+ btn.addEventListener('pointerdown',start);
+ ['pointerup','pointerleave','pointercancel','blur'].forEach(ev=>btn.addEventListener(ev,stop));
+ btn.addEventListener('keydown',start);btn.addEventListener('keyup',stop);
+}
+function downloadText(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+
+/* ---------- session ---------- */
+let session=null,pending=null,lastAct=Date.now(),lastReceipt=null,adminIn=false,lastPhase=null,pinged=0,pt=0,SKEW=0,lastKey='';
+let S={settings:{...DEFAULT_SETTINGS},candidates:[],election:{id:'',title:'Loading…',start:'',end:'',status:''},open:false,publicResults:false,total:0,blocks:0,last:[],head:'',chain:{ok:true},verified:0,counts:null,times:null,admin:false,session:null,hint:null};
+const IDLE=180000,fails={},cmp=new Set();
+try{lastReceipt=JSON.parse(sessionStorage.getItem('vn2_receipt'))}catch(e){}
+function saveSession(){try{sessionStorage.setItem('vn2_session',JSON.stringify(session));sessionStorage.setItem('vn2_receipt',JSON.stringify(lastReceipt))}catch(e){}}
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
+
+function setLogin(msg,lvl){const s=$('#loginStatus');s.textContent=msg;s.className='notice '+(lvl||'')}
+function cancelOtp(){pending=null;render()}
+
+/* ---------- navigation ---------- */
+function showPageEl(id){
+ $$('.page').forEach(p=>p.classList.toggle('hidden',p.id!==id));
+ $('#publicNav').classList.remove('hidden');$('#adminNav').classList.add('hidden');
+ $$('#publicNav [data-page]').forEach(b=>{const on=b.dataset.page===id;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false')});
+ try{history.replaceState(null,'','#'+id)}catch(e){}
+ window.scrollTo({top:0,behavior:'smooth'});render();
+}
+function go(id){if(id==='admin')return openAdmin();showPageEl(id)}
+function openAdmin(){
+ $$('.page').forEach(p=>p.classList.toggle('hidden',p.id!=='admin'));
+ if(adminIn){$('#adminLoginBox').classList.add('hidden');$('#adminDashboard').classList.remove('hidden');$('#publicNav').classList.add('hidden');$('#adminNav').classList.remove('hidden');fillAdminForms()}
+ else{$('#adminLoginBox').classList.remove('hidden');$('#adminDashboard').classList.add('hidden');$('#publicNav').classList.remove('hidden');$('#adminNav').classList.add('hidden');$$('#publicNav [data-page]').forEach(b=>b.classList.remove('active'))}
+ window.scrollTo({top:0});render();
+}
+function adminTab(t){$$('.apanel').forEach(p=>p.classList.toggle('hidden',p.id!=='ap-'+t));$$('.atab').forEach(b=>b.classList.toggle('active',b.dataset.atab===t));render()}
+
+/* ---------- voting ---------- */
+function openBallot(cid){
+ const c=cand(cid),ph=phase();
+ if(!c)return;
+ if(ph.p!=='open')return toast('Voting is not open right now.');
+ if(!session){toast('Please sign in first.');return go('account')}
+ if(hasVoted(session.id))return toast('This voter ID has already voted.');
+ modal(`<h3>Review your ballot</h3><p class="muted">You are about to vote in <b>${esc(ph.e.title)}</b>. This cannot be undone.</p>
+ <div class="match top" style="grid-template-columns:48px 1fr"><div class="mini" style="background:${avatarBg(c.name)}">${esc(c.symbol)}</div><div><b>${esc(c.name)}</b><div class="muted" style="font-size:.85rem">${esc(c.role)}</div></div></div>
+ <p class="muted" style="margin:16px 0 10px;font-size:.85rem">Press and hold the button to confirm (keyboard: hold Space or Enter).</p>
+ <button class="primary hold" id="holdBtn"><span class="holdfill"></span><span class="holdlabel">Hold to confirm vote</span></button>
+ <div class="row end" style="margin-top:12px"><button class="secondary" onclick="closeModal()">Cancel</button></div>`);
+ bindHold($('#holdBtn'),1400,()=>doVote(cid));
+}
+function showReceipt(r){
+ if(!r)return;
+ modal(`<div class="receipt"><div class="tick">✓</div><h3>Vote recorded</h3><p class="muted">Keep this receipt. It proves your ballot was counted without revealing your choice.</p>${identicon(r.hash)}<div class="rcode">${esc(r.code)}</div>
+ <p class="muted" style="font-size:.82rem;margin-top:8px">Block #${r.i} · ${esc(fmtT(r.ts))}</p>
+ <div class="row end" style="justify-content:center"><button class="secondary" onclick="copyReceipt()">Copy code</button><button class="secondary" onclick="downloadReceipt()">Download</button><button class="primary" onclick="closeModal()">Done</button></div></div>`);
+}
+function showMyReceipt(){lastReceipt?showReceipt(lastReceipt):toast('No receipt in this session. Use the code you saved.')}
+function copyReceipt(){if(!lastReceipt)return;(navigator.clipboard?navigator.clipboard.writeText(lastReceipt.code):Promise.reject()).then(()=>toast('Receipt code copied.'),()=>toast('Copy failed. Select the code manually.'))}
+function downloadReceipt(){const r=lastReceipt;if(!r)return;downloadText('votenex-receipt-'+r.code+'.txt',`VoteNex vote receipt\nElection: ${r.title}\nReceipt code: ${r.code}\nBlock: #${r.i}\nTime: ${fmtT(r.ts)}\nBlock hash: ${r.hash}\nPrevious hash: ${r.prev}\n\nPaste the receipt code on the Verify Receipt page to confirm your ballot was counted. This receipt does not reveal your choice.\n`)}
+
+/* ---------- compare + quiz ---------- */
+function clearCompare(){cmp.clear();renderVote()}
+function openCompare(){
+ const list=[...cmp].map(cand).filter(Boolean);if(list.length<2)return toast('Select at least two candidates.');
+ const head=list.map(c=>`<th>${esc(c.name)}</th>`).join('');
+ const rows=PRI.map(p=>`<tr><td><b>${p[2]}</b></td>${list.map(c=>`<td><div class="bar"><div class="fill" style="width:${c.priorities[p[0]]*20}%;background:var(--a1)"></div></div><small class="muted">${c.priorities[p[0]]}/5</small></td>`).join('')}</tr>`).join('');
+ modal(`<h3>Compare candidates</h3><table class="tbl cmptbl"><thead><tr><th></th>${head}</tr></thead><tbody><tr><td><b>Role</b></td>${list.map(c=>`<td>${esc(c.role)}</td>`).join('')}</tr><tr><td><b>About</b></td>${list.map(c=>`<td>${esc(c.about)}</td>`).join('')}</tr><tr><td><b>Manifesto</b></td>${list.map(c=>`<td>${esc(c.manifesto||'Not published')}</td>`).join('')}</tr>${rows}</tbody></table><div class="row end"><button class="primary" onclick="closeModal()">Close</button></div>`,'wide');
+}
+function buildQuiz(){
+ $('#quizForm').innerHTML=PRI.map(p=>`<div class="qitem"><label for="q_${p[0]}" style="text-transform:none;font-size:.95rem;letter-spacing:0;color:var(--text)">How important is <b>${p[2]}</b> to you?</label><input type="range" id="q_${p[0]}" min="1" max="5" value="3" style="width:100%"><div class="qscale"><span>Not important</span><span>Somewhat</span><span>Very important</span></div></div>`).join('');
+}
+function runQuiz(){
+ const ans=Object.fromEntries(PRI.map(p=>[p[0],+$('#q_'+p[0]).value]));
+ const rows=DB.candidates.map(c=>{const d=PRI.reduce((s,p)=>s+Math.abs(ans[p[0]]-(c.priorities[p[0]]||3)),0)/PRI.length;return{c,m:Math.round(100*(1-d/4))}}).sort((a,b)=>b.m-a.m);
+ $('#quizResult').innerHTML='<h3 style="margin:26px 0 4px">Your matches</h3>'+rows.map((r,i)=>`<div class="match ${i===0?'top':''}"><div class="mini" style="background:${avatarBg(r.c.name)}">${esc(r.c.symbol)}</div><div><b>${esc(r.c.name)}</b><div class="bar" style="margin-top:8px"><div class="fill" style="width:${r.m}%;background:${PALETTE[DB.candidates.indexOf(r.c)%6]}"></div></div></div><div class="pct">${r.m}%</div></div>`).join('');
+}
+
+/* ---------- charts ---------- */
+function donutSVG(rows,total){
+ const C=2*Math.PI*54;let off=0;
+ const segs=total?rows.filter(r=>r.n>0).map(r=>{const len=r.n/total*C,s=`<circle cx="70" cy="70" r="54" fill="none" stroke="${PALETTE[r.ci%6]}" stroke-width="22" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=len;return s}).join(''):'';
+ return`<svg class="donut" viewBox="0 0 140 140" role="img" aria-label="Vote share chart"><circle cx="70" cy="70" r="54" fill="none" stroke="var(--bg2)" stroke-width="22"/><g transform="rotate(-90 70 70)">${segs}</g><text x="70" y="68" text-anchor="middle" font-size="26" font-weight="800" fill="var(--text)">${total}</text><text x="70" y="86" text-anchor="middle" font-size="9" fill="var(--muted)" letter-spacing="1.5">VOTES</text></svg>`;
+}
+function timelineSVG(blocks){
+ if(!blocks.length)return'<p class="muted">No votes yet.</p>';
+ const n=12,t0=blocks[0].ts,span=Math.max(60000,Date.now()-t0),sz=span/n,b=Array(n).fill(0);
+ blocks.forEach(x=>{b[Math.min(n-1,Math.floor((x.ts-t0)/sz))]++});const mx=Math.max(...b,1);
+ const bars=b.map((v,i)=>{const h=Math.max(v?4:1,v/mx*64);return`<rect x="${i*26+2}" y="${72-h}" width="20" height="${h}" rx="5" fill="${v?'var(--a1)':'var(--line)'}"><title>${v} vote(s)</title></rect>`}).join('');
+ return`<svg viewBox="0 0 312 92" style="width:100%;height:auto" role="img" aria-label="Votes over time">${bars}<text x="2" y="88" font-size="8" fill="var(--muted)">${new Date(t0).toLocaleTimeString()}</text><text x="310" y="88" font-size="8" fill="var(--muted)" text-anchor="end">now</text></svg>`;
+}
+function resultsBlock(){
+ const t=tally(),ph=phase(),top=t.rows[0],second=t.rows[1];
+ let head='';
+ if(t.total){const tie=second&&second.n===top.n;head=`<div class="leader"><div class="crown">${ph.p==='closed'?'🏆':'📈'}</div><div><div class="eyebrow">${ph.p==='closed'?'Final result':'Currently leading'}</div><b style="font-size:1.25rem">${tie?`Tie: ${esc(top.c.name)} &amp; ${esc(second.c.name)}`:esc(top.c.name)}</b><div class="muted" style="font-size:.85rem">${top.n} of ${t.total} votes · ${Math.round(top.n/t.total*100)}%</div></div></div>`}
+ const legend=t.rows.map(r=>`<div><i style="background:${PALETTE[r.ci%6]}"></i>${esc(r.c.name)} <span class="muted">· ${r.n}</span></div>`).join('');
+ const bars=t.rows.map(r=>`<div class="rrow"><div class="rtop"><b>${esc(r.c.name)}</b><span>${r.n} vote(s) · ${t.total?Math.round(r.n/t.total*100):0}%</span></div><div class="bar"><div class="fill" style="width:${t.total?r.n/t.total*100:0}%;background:${PALETTE[r.ci%6]}"></div></div></div>`).join('')||'<p class="muted">No candidates.</p>';
+ return head+`<div class="donutwrap">${donutSVG(t.rows,t.total)}<div class="legend">${legend}</div></div>${bars}`;
+}
+function renderResults(){
+ const ph=phase(),show=DB.publicResults||ph.p==='closed',t=tally(),ch=verifyChain();
+ if(!show){$('#resultsWrap').innerHTML=`<div class="panel sealed"><div class="lock">🔒</div><h2>Results are sealed</h2><p class="muted" style="max-width:480px;margin:10px auto 0">Counts stay hidden while voting is in progress so they cannot influence voters. They will appear here automatically when the election closes.</p><div style="margin-top:18px"><span class="tag warn">${t.total} ballots safely in the ledger</span></div></div>`;return}
+ $('#resultsWrap').innerHTML=`<div class="panel"><div class="panel-head"><div><div class="eyebrow">${esc(ph.e.title)}</div><h2>${ph.p==='closed'?'Final results':'Live results'}</h2></div><div class="row"><span class="tag ${ph.p==='open'?'ok':'bad'}">${ph.p==='open'?'Voting open':ph.p==='scheduled'?'Scheduled':'Closed'}</span><span class="tag">Turnout ${turnoutPct(t.total)}%</span><span class="tag ${ch.ok?'ok':'bad'}">${ch.ok?'Ledger verified':'Ledger problem'}</span></div></div>${resultsBlock()}</div><div class="panel"><h3>Votes over time</h3>${timelineSVG(t.blocks)}</div>`;
+}
+
+/* ---------- render ---------- */
+function stepperHTML(){
+ const cur=session?(hasVoted(session.id)?4:3):(pending?2:1),L=['Sign in','Verify OTP','Choose','Receipt'];
+ return L.map((l,i)=>{const n=i+1,cls=(n<cur||(cur===4&&n===4))?'done':n===cur?'cur':'';return`<div class="step ${cls}"><span>${cls==='done'?'✓':n}</span>${l}</div>`}).join('');
+}
+function avatarHTML(c){
+ const av=`<div class="avatar" style="background:${avatarBg(c.name)};${c.photo?'display:none':''}">${esc(c.symbol)}</div>`;
+ return(c.photo?`<img class="cphoto" src="${esc(c.photo)}" alt="${esc(c.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`:'')+av;
+}
+function renderVote(){
+ const ph=phase();$('#stepperVote').innerHTML=stepperHTML();
+ const voted=session&&hasVoted(session.id),b=$('#voteBanner');
+ if(ph.p!=='open'){b.className='notice warn';b.textContent=ph.p==='scheduled'?'Voting has not opened yet. You can read the candidate profiles in the meantime.':'Voting is closed. You can still read the candidate profiles.'}
+ else if(!session){b.className='notice';b.innerHTML='Sign in with your voter ID to unlock voting. <button class="secondary" style="margin-left:8px;padding:6px 12px;min-height:32px" data-go="account">Voter login</button>'}
+ else if(voted){b.className='notice ok';b.textContent='Your vote has been recorded. Thank you for taking part! Use the Verify Receipt page to check it any time.'}
+ else{b.className='notice ok';b.textContent=`Signed in as ${session.name}. Choose one candidate, then hold to confirm.`}
+ $('#candGrid').innerHTML=DB.candidates.map(c=>{
+  const top=PRI.slice().sort((a,b)=>c.priorities[b[0]]-c.priorities[a[0]]).slice(0,2).map(p=>`<span class="chipx">${p[1]}</span>`).join('');
+  let btn;
+  if(voted)btn='<button class="secondary" disabled>Vote submitted</button>';
+  else if(ph.p!=='open')btn=`<button class="secondary" disabled>Voting ${ph.p==='scheduled'?'not open':'closed'}</button>`;
+  else if(!session)btn='<button class="secondary" data-go="account">Sign in to vote</button>';
+  else btn=`<button class="primary" data-act="ballot" data-id="${esc(c.id)}">Vote for ${esc(c.name.split(' ')[0])}</button>`;
+  return`<article class="cand">${avatarHTML(c)}<h3>${esc(c.name)}</h3><div class="role">${esc(c.role)}</div><p class="about">${esc(c.about)}</p><div class="chips">${top}</div>${c.manifesto?`<details><summary>Manifesto</summary><p style="margin-top:6px">${esc(c.manifesto)}</p></details>`:''}<div class="spacer"></div><label class="cmp"><input type="checkbox" data-act="cmp" data-id="${esc(c.id)}" ${cmp.has(c.id)?'checked':''}> Compare</label>${btn}</article>`}).join('')||'<p class="muted">No candidates yet.</p>';
+ $('#cmpBar').classList.toggle('hidden',cmp.size<2);$('#cmpCount').textContent=cmp.size;
+ $('#voteTag').textContent=ph.p==='open'?'Choose one candidate':'Profiles only';
+}
+function renderHome(){
+ const ph=phase(),t=tally(),ch=verifyChain(),s=DB.settings;
+ setNum($('#stCands'),DB.candidates.length);setNum($('#stVotes'),t.total);setNum($('#stTurnout'),turnoutPct(t.total),'%');setNum($('#stBlocks'),S.blocks);
+ const tg=$('#phaseTag');tg.textContent={open:'Voting open',scheduled:'Scheduled',closed:'Closed'}[ph.p];tg.className='tag '+{open:'ok',scheduled:'warn',closed:'bad'}[ph.p];
+ $('#elTitle').textContent=ph.e.title;
+ const last=S.last;
+ $('#miniChain').innerHTML=last.map((b,i)=>`<div class="blk ${i===last.length-1?'head':''}"><small>${b.i===0?'GENESIS':'#'+b.i}</small><code>${b.hash.slice(0,6)}…${b.hash.slice(-4)}</code></div>`).join('<span class="link">→</span>');
+ const cb=$('#chainBadge');cb.textContent=ch.ok?'✓ Chain verified':'⚠ Chain broken at #'+ch.at;cb.className='tag '+(ch.ok?'ok':'bad');
+ $('#siteBrand').textContent=s.name;$('#siteLogo').textContent=s.logo;$('#footBrand').textContent=String(s.name).toUpperCase();document.title=s.name+' | Smart Election Portal';
+ const parts=String(s.heading).split('\n');$('#heroHeading').innerHTML=esc(parts[0])+(parts.length>1?'<br><span class="grad">'+esc(parts.slice(1).join(' '))+'</span>':'');
+ $('#heroDescription').textContent=s.description;
+}
+function renderAccount(){
+ $('#stepperAcc').innerHTML=stepperHTML();
+ $('#loginStep1').classList.toggle('hidden',!!session||!!pending);
+ $('#loginStep2').classList.toggle('hidden',!pending);
+ $('#loginDone').classList.toggle('hidden',!session);
+ if(pending)$('#otpSms').innerHTML=pending.code?`📱 VoteNex demo SMS: your code is <b>${pending.code}</b>`:'📱 A code was sent to your registered email.';
+ if(session){$('#doneInfo').innerHTML=`<b>Signed in as ${esc(session.name)}</b> (ID ${esc(session.id)})<br>${hasVoted(session.id)?'Your vote has been submitted.':'You have not voted yet.'}`;$('#myReceiptBtn').classList.toggle('hidden',!lastReceipt)}
+ const h=$('#demoHint');const dv=S.hint;h.classList.toggle('hidden',!DB.settings.hints||!dv);
+ h.innerHTML=dv?`Demo hint: try <b>${esc(dv.name)}</b> with Voter ID <b>${esc(dv.id)}</b>. The admin can hide this hint in Settings.`:'No voters registered yet. The admin can add voters from the dashboard.';
+}
+function renderVerify(){const ch=verifyChain(),n=S.blocks-1;$('#chainStatus').className='notice '+(ch.ok?'ok':'bad');$('#chainStatus').innerHTML=ch.ok?`✓ Ledger intact · ${n} ballot${n===1?'':'s'} · head hash <code>${S.head.slice(0,16)}…</code>`:`⚠ Integrity check failed at block #${ch.at}: ${esc(ch.why)}`}
+function renderChrome(){
+ const chip=$('#sessionChip');
+ if(session){const left=Math.max(0,IDLE-(Date.now()-lastAct)),m=Math.floor(left/60000),s=String(Math.floor(left%60000/1000)).padStart(2,'0');chip.classList.remove('hidden');chip.textContent=`👤 ${session.name.split(' ')[0]} · ${m}:${s}`}
+ else chip.classList.add('hidden');
+}
+function render(){
+ [renderHome,renderVote,renderAccount,renderVerify,renderResults,renderChrome,renderAdmin].forEach(f=>{try{f()}catch(e){console.error(f.name,e)}});
+}
+
+/* ---------- clock ---------- */
+function updateClock(){
+ const ph=phase();let label='Voting closed',target=0;
+ if(ph.p==='open'){label=ph.at?'Voting closes in':'Voting is open';target=ph.at}
+ else if(ph.p==='scheduled'){label='Voting opens in';target=ph.at}
+ $('#cdLabel').textContent=label;
+ let d='--',h='--',m='--',s='--';
+ if(target){const ms=Math.max(0,target-Date.now()-SKEW);d=Math.floor(ms/864e5);h=Math.floor(ms%864e5/36e5);m=Math.floor(ms%36e5/6e4);s=Math.floor(ms%6e4/1e3);[h,m,s]=[h,m,s].map(x=>String(x).padStart(2,'0'))}
+ $('#cdD').textContent=d;$('#cdH').textContent=h;$('#cdM').textContent=m;$('#cdS').textContent=s;
+ return ph.p;
+}
+function tick(){
+ const p=updateClock();
+ if(lastPhase&&lastPhase!==p){render();toast(p==='closed'?'Voting has closed.':p==='open'?'Voting is now open.':'Election scheduled.')}
+ lastPhase=p;
+ if(session&&Date.now()-lastAct>IDLE)logout('Signed out after 3 minutes of inactivity.');
+ else if(session&&lastAct>pinged&&Date.now()-pt>20000){pinged=lastAct;pt=Date.now();api('/api/ping',{})}
+ if(pending){const left=Math.ceil((pending.exp-Date.now())/1000);if(left<=0){pending=null;render();toast('Code expired.')}else{const t=$('#otpTimer');if(t)t.textContent='Expires in '+left+'s'}}
+ renderChrome();
+}
+
+/* ---------- admin ---------- */
+function setAdminStatus(m,l){const s=$('#adminStatus');s.textContent=m;s.className='notice '+(l||'')}
+function fillAdminForms(){
+ const s=DB.settings;$('#setSiteName').value=s.name;$('#setLogo').value=s.logo;$('#setHeading').value=s.heading;$('#setDesc').value=s.description;$('#setHints').checked=!!s.hints;
+ $('#setPublic').checked=DB.publicResults;$('#ovPublish').checked=DB.publicResults;
+}
+function alerts(){
+ const a=[],ch=verifyChain(),t=tally();
+ if(!ch.ok)a.push(['bad',`Ledger integrity failure at block #${ch.at}: ${ch.why}.`]);
+ if(DB.defaultPw)a.push(['warn','The default admin password is still in use. Change it under Security & audit.']);
+ const bl=t.blocks.map(b=>b.ts).sort((x,y)=>x-y);let burst=0;
+ for(let i=0,j=0;i<bl.length;i++){while(bl[i]-bl[j]>10000)j++;burst=Math.max(burst,i-j+1)}
+ if(burst>=5)a.push(['warn',`Vote burst detected: ${burst} ballots within 10 seconds. Review the ledger.`]);
+ const pend=DB.voters.filter(v=>!v.verified).length;if(pend)a.push(['warn',`${pend} voter account${pend>1?'s are':' is'} awaiting verification.`]);
+ if(!DB.twoFactor)a.push(['warn','Demo two-factor login is turned off.']);
+ const v=verifiedCount();if(t.total>v&&v>=0&&t.total>0)a.push(['warn',`There are more ballots (${t.total}) than verified voters (${v}). Voters may have been removed after voting.`]);
+ return a.length?a:[['ok','All systems normal: ledger intact, no suspicious activity.']];
+}
+function renderAdmin(){
+ if(!adminIn||$('#adminDashboard').classList.contains('hidden'))return;
+ const ph=phase(),t=tally(),active=$$('.atab.active')[0]?.dataset.atab||'ov';
+ if(active==='ov'){
+  setNum($('#kVotes'),t.total);setNum($('#kReg'),DB.voters.length);setNum($('#kVer'),verifiedCount());setNum($('#kTurn'),turnoutPct(t.total),'%');
+  const pt=$('#ovPhase');pt.textContent={open:'Open',scheduled:'Scheduled',closed:'Closed'}[ph.p];pt.className='tag '+{open:'ok',scheduled:'warn',closed:'bad'}[ph.p];$('#ovTitle').textContent=ph.e.title;
+  $('#ovAlerts').innerHTML=alerts().map(([l,m])=>`<div class="notice ${l}" style="margin-top:8px">${l==='ok'?'✓':'⚠'} ${esc(m)}</div>`).join('');
+  $('#ovChart').innerHTML=timelineSVG(t.blocks);$('#ovResults').innerHTML=resultsBlock();
+ }
+ if(active==='cand')renderCandAdmin();
+ if(active==='elec')renderElections();
+ if(active==='vot')renderVoters();
+ if(active==='sec')renderSecurity();
+}
+/* candidates */
+function buildPriSliders(){$('#cPri').innerHTML=PRI.map(p=>`<div class="range"><span>${p[2]}</span><input type="range" id="cp_${p[0]}" min="1" max="5" value="3" oninput="this.parentNode.querySelector('b').textContent=this.value"><b>3</b></div>`).join('')}
+function clearCandidateForm(){['cId','cName','cRole','cSym','cAbout','cPhoto','cManifesto'].forEach(i=>$('#'+i).value='');PRI.forEach(p=>{$('#cp_'+p[0]).value=3;$('#cp_'+p[0]).parentNode.querySelector('b').textContent='3'})}
+function editCandidate(id){const c=cand(id);if(!c)return;$('#cId').value=c.id;$('#cName').value=c.name;$('#cRole').value=c.role;$('#cSym').value=c.symbol;$('#cAbout').value=c.about||'';$('#cPhoto').value=c.photo||'';$('#cManifesto').value=c.manifesto||'';PRI.forEach(p=>{const v=c.priorities[p[0]]||3;$('#cp_'+p[0]).value=v;$('#cp_'+p[0]).parentNode.querySelector('b').textContent=v});window.scrollTo({top:0,behavior:'smooth'})}
+function renderCandAdmin(){$('#candAdminList').innerHTML=DB.candidates.map(c=>`<div class="item"><span><b>${esc(c.name)}</b> <span class="muted">— ${esc(c.role)}</span></span><span class="btns"><button class="secondary" data-act="editCand" data-id="${esc(c.id)}">Edit</button><button class="danger" data-act="delCand" data-id="${esc(c.id)}">Delete</button></span></div>`).join('')||'<p class="muted">No candidates added.</p>'}
+/* elections */
+function renderElections(){
+ $('#elAdminList').innerHTML=DB.elections.map(e=>`<div class="item"><span><b>${esc(e.title)}</b> <span class="tag ${e.id===DB.activeId?'ok':''}">${e.id===DB.activeId?'Current · ':''}${esc(e.status)}</span><br><small class="muted">${e.start?'Starts '+esc(new Date(e.start).toLocaleString()):'No start time'} · ${e.end?'Ends '+esc(new Date(e.end).toLocaleString()):'No end time'}</small></span><span class="btns">${e.status!=='Archived'?`<button class="secondary" data-act="activate" data-id="${esc(e.id)}">Set active</button><button class="danger" data-act="finish" data-id="${esc(e.id)}">Close &amp; archive</button>`:''}</span></div>`).join('');
+ $('#historyList').innerHTML=DB.history.map(h=>`<div class="item"><span><b>${esc(h.title)}</b> <span class="muted">— ${esc(fmtT(h.date))}</span><br><small class="muted">${h.votes} votes · turnout ${h.turnout??0}% · winner: ${esc(h.winner||'—')}</small></span><code class="muted" style="font-size:.7rem">${esc((h.head||'').slice(0,12))}…</code></div>`).join('')||'<p class="muted">No archived elections.</p>';
+}
+/* voters */
+function renderVoters(){
+ if(!$('#voterAdminList'))return;
+ const q=($('#vSearch').value||'').trim().toLowerCase();
+ const list=DB.voters.filter(v=>!q||v.name.toLowerCase().includes(q)||v.id.toLowerCase().includes(q));
+ $('#voterAdminList').innerHTML=list.map(v=>{const voted=v.voted;return`<div class="item"><span><b>${esc(v.name)}</b> <span class="muted">(${esc(v.id)})</span> <span class="tag ${v.verified?'ok':'warn'}">${v.verified?'Verified':'Pending'}</span> ${voted?'<span class="tag">Voted</span>':''}<br><small class="muted">${esc(v.email||'No email')}</small></span><span class="btns"><button class="secondary" data-act="verifyV" data-id="${esc(v.id)}">${v.verified?'Unverify':'Verify'}</button><button class="danger" data-act="removeV" data-id="${esc(v.id)}">Remove</button></span></div>`}).join('')||'<p class="muted">No voters found.</p>';
+}
+/* security */
+function renderSecurity(){
+ const ch=verifyChain();$('#chainReport').className='notice '+(ch.ok?'ok':'bad');$('#chainReport').innerHTML=ch.ok?`✓ Chain intact · ${S.blocks} blocks`:`⚠ Integrity failure at block #${ch.at}: ${esc(ch.why)}`;
+ $('#twoFactorStatus').textContent=DB.twoFactor?'Demo two-factor is ON: a one-time code is required at admin login (simulated in this browser).':'Demo two-factor is OFF.';
+ const rows=DB.ledger.slice(-25).reverse().map(b=>`<tr><td>${b.i===0?'Genesis':'#'+b.i}</td><td>${esc(fmtT(b.ts))}</td><td>${b.i===0?'—':esc(b.eid)}</td><td><code>${b.hash.slice(0,14)}…</code></td><td><code>${b.i===0?'—':b.prev.slice(0,10)+'…'}</code></td></tr>`).join('');
+ $('#ledgerTable').innerHTML=`<table class="tbl"><thead><tr><th>Block</th><th>Time</th><th>Election</th><th>Hash</th><th>Previous</th></tr></thead><tbody>${rows}</tbody></table><p class="muted" style="font-size:.8rem;margin-top:10px">Voter identities are never stored in the ledger.</p>`;
+ $('#activityLogList').innerHTML=DB.activity.slice(0,12).map(x=>`<div class="item"><span>${esc(x.action)}</span><small class="muted">${esc(fmtT(x.time))}</small></div>`).join('')||'<p class="muted">No activity yet.</p>';
+}
+function downloadCSV(){
+ const t=tally(),e=curEl(),q=x=>'"'+String(x).replace(/"/g,'""')+'"';
+ const rows=[['Election',e.title],['Generated',new Date().toLocaleString()],['Ledger head hash',S.head],[],['Candidate','Role','Votes','Share %'],...t.rows.map(r=>[r.c.name,r.c.role,r.n,t.total?Math.round(r.n/t.total*100):0]),[],['Total votes',t.total],['Verified voters',verifiedCount()],['Turnout %',turnoutPct(t.total)]];
+ downloadText('votenex-election-report.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv');logAdmin('Exported CSV report');
+}
+function printReport(){
+ const t=tally(),e=curEl(),ch=verifyChain();
+ $('#printArea').innerHTML=`<h1>${esc(DB.settings.name)} — Election report</h1><p><b>${esc(e.title)}</b><br>Generated ${esc(new Date().toLocaleString())}</p><table><thead><tr><th>Candidate</th><th>Role</th><th>Votes</th><th>Share</th></tr></thead><tbody>${t.rows.map(r=>`<tr><td>${esc(r.c.name)}</td><td>${esc(r.c.role)}</td><td>${r.n}</td><td>${t.total?Math.round(r.n/t.total*100):0}%</td></tr>`).join('')}</tbody></table><p>Total votes: ${t.total} · Verified voters: ${verifiedCount()} · Turnout: ${turnoutPct(t.total)}%</p><p>Ledger integrity: ${ch.ok?'verified':'FAILED at block #'+ch.at}<br>Head hash: ${esc(S.head)}</p><p style="font-size:12px;color:#555">Demo report generated in the browser. Not an official election record.</p>`;
+ logAdmin('Printed report');setTimeout(()=>window.print(),80);
+}
+/* settings */
+function prepareNotice(){
+ const msg=$('#noticeText').value.trim();if(!msg)return toast('Enter a message first.');
+ const emails=DB.voters.filter(v=>v.email).map(v=>v.email),st=$('#noticeStatus');
+ const href='mailto:?'+(emails.length?'bcc='+encodeURIComponent(emails.join(','))+'&':'')+'subject='+encodeURIComponent(DB.settings.name+' update')+'&body='+encodeURIComponent(msg);
+ st.className='notice ok';st.innerHTML=`Draft ready for ${emails.length} voter email${emails.length===1?'':'s'}. <a href="${esc(href)}" style="color:var(--gold);font-weight:800">Open email draft</a>`;logAdmin('Prepared email notification');
+}
+
+/* ---------- appearance ---------- */
+function applyLook(){
+ document.documentElement.dataset.theme=DB.theme;document.documentElement.style.fontSize=(16+DB.fs*1.5)+'px';document.documentElement.lang=DB.lang;
+ const L=I18N[DB.lang]||I18N.en;$$('[data-i18n]').forEach(el=>{el.textContent=L[el.dataset.i18n]??I18N.en[el.dataset.i18n]});$('#langSel').value=DB.lang;
+}
+
+/* ---------- events ---------- */
+const ACT={
+ ballot:id=>openBallot(id),
+ cmp:(id,el)=>{if(el.checked){if(cmp.size>=3){el.checked=false;return toast('You can compare up to 3 candidates.')}cmp.add(id)}else cmp.delete(id);renderVote()},
+ editCand:id=>editCandidate(id),delCand:id=>deleteCandidate(id),
+ activate:id=>activateElection(id),finish:id=>finishElection(id),
+ verifyV:id=>verifyVoter(id),removeV:id=>removeVoter(id)
+};
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]){ACT[a.dataset.act](a.dataset.id,a);return}
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const p=e.target.closest('#publicNav [data-page]');if(p){go(p.dataset.page);return}
+ const t=e.target.closest('[data-atab]');if(t){adminTab(t.dataset.atab)}
+});
+$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('.brand').addEventListener('keydown',e=>{if(e.key==='Enter')go('home')});
+$('#themeBtn').addEventListener('click',()=>{DB.theme=DB.theme==='dark'?'light':'dark';store.s('theme',DB.theme);applyLook()});
+$('#fsUp').addEventListener('click',()=>{DB.fs=Math.min(4,DB.fs+1);store.s('fs',DB.fs);applyLook()});
+$('#fsDown').addEventListener('click',()=>{DB.fs=Math.max(-2,DB.fs-1);store.s('fs',DB.fs);applyLook()});
+$('#langSel').addEventListener('change',e=>{DB.lang=e.target.value;store.s('lang',DB.lang);applyLook()});
+['voterName','voterId'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')login()}));
+$('#otpInput').addEventListener('keydown',e=>{if(e.key==='Enter')verifyOtp()});
+$('#receiptInput').addEventListener('keydown',e=>{if(e.key==='Enter')verifyReceipt()});
+window.addEventListener('focus',()=>refresh());
+
+/* ---------- server API (all vote, hash-chain and auth logic runs on the Flask server) ---------- */
+async function api(p,b){
+ try{const r=await fetch(p,b===undefined?{credentials:'same-origin'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),credentials:'same-origin'});return await r.json()}
+ catch(e){return{error:'Server not reachable.'}}
+}
+async function refresh(){
+ const r=await api('/api/state');if(!r.settings)return;
+ SKEW=r.now-Date.now();delete r.now;S=r;adminIn=!!r.admin;
+ let a=null;if(adminIn){a=await api('/api/admin/state');if(a.error){adminIn=false;a=null}}
+ const k=JSON.stringify([S,a]);if(k===lastKey)return;lastKey=k;
+ session=S.session;DB.candidates=S.candidates;DB.settings=S.settings;DB.publicResults=S.publicResults;DB.activeId=S.election.id;
+ if(a)Object.assign(DB,{voters:a.voters,elections:a.elections,history:a.history,activity:a.activity,twoFactor:a.twoFactor,defaultPw:a.defaultPw,ledger:a.ledger});
+ render();
+}
+async function act(a,b={},msg){
+ const r=await api('/api/admin/'+a,b);
+ if(r.error){toast(r.error);return r}
+ await refresh();if(msg)toast(typeof msg==='function'?msg(r):msg);return r;
+}
+function loadDB(){Object.assign(DB,{candidates:[],voters:[],elections:[],history:[],activity:[],ledger:[],settings:{...DEFAULT_SETTINGS},theme:store.g('theme',matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'),lang:store.g('lang','en'),fs:store.g('fs',0)})}
+function phase(){
+ const e=S.election,now=Date.now()+SKEW,st=e.start?new Date(e.start).getTime():0,en=e.end?new Date(e.end).getTime():0;
+ if(e.status==='Archived'||!S.open)return{p:'closed',e};
+ if(st&&now<st)return{p:'scheduled',e,at:st};
+ if(en&&now>en)return{p:'closed',e,auto:true};
+ return{p:'open',e,at:en||0};
+}
+function tally(){
+ const c=S.counts||{};
+ return{rows:DB.candidates.map((x,ci)=>({c:x,n:c[x.id]||0,ci})).sort((a,b)=>b.n-a.n),total:S.total,blocks:(S.times||[]).map(ts=>({ts}))};
+}
+function verifyChain(){return S.chain}
+function logAdmin(a){api('/api/admin/log',{action:a})}
+async function login(){
+ const name=$('#voterName').value.trim(),id=normId($('#voterId').value);
+ if(!name||!id)return setLogin('Please enter both your full name and Voter ID.','warn');
+ const r=await api('/api/login',{name,id});
+ if(r.error){toast('Sign-in failed.');return setLogin(r.error,r.level||'bad')}
+ pending={code:r.otp,exp:Date.now()+120000};
+ $('#otpInput').value='';$('#otpStatus').className='notice';$('#otpStatus').textContent='The code expires in 2 minutes. You have 3 attempts.';
+ render();setTimeout(()=>$('#otpInput').focus(),60);
+}
+async function verifyOtp(){
+ if(!pending)return;
+ if(Date.now()>pending.exp){pending=null;render();return toast('Code expired. Please sign in again.')}
+ const r=await api('/api/verify-otp',{code:$('#otpInput').value.trim()});
+ if(r.ok){pending=null;lastReceipt=null;lastAct=Date.now();await refresh();saveSession();toast('Welcome, '+((session||{}).name||'')+'!');go('vote')}
+ else if(r.locked){pending=null;render();setLogin(r.error,'bad')}
+ else{$('#otpStatus').className='notice bad';$('#otpStatus').textContent=r.error}
+}
+function logout(msg){session=null;pending=null;lastReceipt=null;saveSession();render();api('/api/logout',{}).then(refresh);toast(msg||'Signed out.')}
+async function doVote(cid){
+ const r=await api('/api/vote',{cid});
+ if(r.error){closeModal();toast(r.error);return refresh()}
+ lastReceipt=r.receipt;saveSession();await refresh();showReceipt(lastReceipt);
+}
+async function verifyReceipt(){
+ const raw=$('#receiptInput').value.toUpperCase().replace(/[^A-F0-9]/g,''),out=$('#verifyResult');
+ if(raw.length<16){out.innerHTML='<div class="notice warn">Enter the full 16-character receipt code.</div>';return}
+ const r=await api('/api/verify/'+raw.slice(0,16)),ch=r.chain||{ok:false};
+ if(!r.found)out.innerHTML='<div class="notice bad"><b>No matching ballot found.</b><br>Check the code for typos. If it is correct, the ledger may have been reset since you voted.</div>';
+ else out.innerHTML=`<div class="notice ${ch.ok?'ok':'bad'}"><b>${ch.ok?'✓ Ballot found and counted':'Ballot found, but the ledger failed its integrity check'}</b><br>Block #${r.i} · recorded ${esc(fmtT(r.ts))}<br>Chain status: ${ch.ok?'intact':'broken at block #'+ch.at}</div>`;
+}
+async function adminLogin(){
+ const r=await api('/api/admin/login',{username:$('#adminEmail').value.trim(),password:$('#adminPassword').value});
+ if(r.error){setAdminStatus(r.error,'bad');return toast('Incorrect admin credentials.')}
+ const fin=async()=>{$('#adminPassword').value='';await refresh();openAdmin();toast('Welcome back, Admin.')};
+ if(r.twofactor)askCode(r.code,'Two-factor verification',async()=>{const x=await api('/api/admin/2fa',{code:r.code});x.ok?fin():toast(x.error)});else fin();
+}
+async function adminLogout(){await api('/api/admin/logout',{});adminIn=false;$('#adminEmail').value='';$('#adminPassword').value='';setAdminStatus('You are logged out.');go('home');refresh();toast('Admin logged out.')}
+function setOpen(open){act('set_open',{open},open?'Election opened.':'Election closed.')}
+function setPublic(v){$('#ovPublish').checked=$('#setPublic').checked=!!v;act('set_public',{value:!!v},v?'Live results are now public.':'Live results are hidden until close.')}
+function saveCandidate(){
+ const name=$('#cName').value.trim();if(!name)return toast('Enter the candidate name.');
+ const photo=$('#cPhoto').value.trim();if(photo&&!/^(https?:\/\/|data:image\/)/i.test(photo))return toast('Photo URL must start with https://');
+ act('save_candidate',{id:$('#cId').value,name,role:$('#cRole').value.trim(),symbol:$('#cSym').value.trim(),about:$('#cAbout').value.trim(),photo,manifesto:$('#cManifesto').value.trim(),priorities:Object.fromEntries(PRI.map(p=>[p[0],+$('#cp_'+p[0]).value]))},'Candidate saved.').then(r=>{if(!r.error)clearCandidateForm()});
+}
+function deleteCandidate(id){
+ const c=cand(id);if(!c)return;
+ askConfirm('Delete candidate?',`Remove ${c.name} from the ballot?`,()=>{cmp.delete(id);act('delete_candidate',{id},'Candidate deleted.')});
+}
+function createElection(){
+ const title=$('#elTitleIn').value.trim(),st=$('#elStart').value,en=$('#elEnd').value;
+ if(!title)return toast('Enter an election title.');
+ if(st&&en&&new Date(en)<=new Date(st))return toast('End time must be after the start time.');
+ act('create_election',{title,start:st?new Date(st).toISOString():'',end:en?new Date(en).toISOString():''},'Election created. Press "Set active" to use it.').then(r=>{if(!r.error)['elTitleIn','elStart','elEnd'].forEach(i=>$('#'+i).value='')});
+}
+function activateElection(id){cmp.clear();act('activate_election',{id},'Election activated.')}
+function finishElection(id){
+ const e=DB.elections.find(x=>x.id===id);if(!e)return;
+ askConfirm('Close and archive?',`Voting in "${e.title}" will stop and a result snapshot will be saved.`,()=>act('finish_election',{id},'Election archived.'));
+}
+function addVoter(){
+ const name=$('#vName').value.trim(),id=$('#vId').value.trim();
+ if(!name||!id)return toast('Enter voter name and ID.');
+ act('add_voter',{name,id,email:$('#vEmail').value.trim()},'Voter added. Verify the account so they can sign in.').then(r=>{if(!r.error)['vName','vId','vEmail'].forEach(i=>$('#'+i).value='')});
+}
+function bulkImport(){
+ act('bulk_import',{text:$('#bulkText').value,verified:$('#bulkVerified').checked},r=>`${r.added} imported, ${r.skipped} skipped as duplicates.`).then(r=>{if(!r.error)$('#bulkText').value=''});
+}
+function verifyVoter(id){act('verify_voter',{id},r=>r.verified?'Voter verified.':'Verification removed.')}
+function verifyAll(){act('verify_all',{},r=>r.n+' voter(s) verified.')}
+function removeVoter(id){askConfirm('Remove voter?','Voter '+id+' will no longer be able to sign in.',()=>act('remove_voter',{id},'Voter removed.'))}
+async function runAudit(){
+ const r=await api('/api/admin/audit',{});if(r.error)return toast(r.error);
+ $('#chainReport').className='notice '+(r.ok?'ok':'bad');$('#chainReport').innerHTML=r.ok?`✓ <b>Chain intact.</b> ${r.blocks} blocks checked (including genesis). Every hash and link matches.`:`⚠ <b>Integrity failure at block #${r.at}.</b> ${esc(r.why)}.`;
+}
+async function simulateTamper(){
+ const r=await api('/api/admin/tamper',{});if(r.error)return toast(r.error);
+ if(r.empty)return toast('Cast at least one vote first, then try the tamper test.');
+ $('#tamperResult').innerHTML=`<div class="notice ${r.ok?'bad':'ok'}">A copy of the ledger was edited at block #${r.i} (your real data was not touched).<br><b>${r.ok?'Not detected':'Detected at block #'+r.at}</b>${r.ok?'':' — '+esc(r.why)+'.'}</div>`;
+}
+function toggleTwoFactor(){
+ if(DB.twoFactor)return act('toggle_2fa',{enable:false},'Two-factor disabled.');
+ askCode(rand6(),'Enable two-factor',()=>act('toggle_2fa',{enable:true},'Two-factor enabled.'));
+}
+function changeAdminCredentials(){
+ act('change_creds',{username:$('#newAdminUsername').value.trim(),password:$('#newAdminPassword').value},'Admin login updated. Passwords are stored as hashes.').then(r=>{if(!r.error)['newAdminUsername','newAdminPassword'].forEach(i=>$('#'+i).value='')});
+}
+async function exportLedger(){const r=await api('/api/admin/ledger');if(r.error)return toast(r.error);downloadText('votenex-ledger.json',JSON.stringify({exported:new Date().toISOString(),blocks:r.blocks},null,2),'application/json');logAdmin('Exported ledger JSON')}
+function saveSettings(){
+ act('save_settings',{name:$('#setSiteName').value,logo:$('#setLogo').value,heading:$('#setHeading').value,description:$('#setDesc').value,hints:$('#setHints').checked},'Settings saved.');
+}
+function resetVotes(){askConfirm('Clear all votes?','This removes every ballot and the ledger for all elections. Candidates and voters are kept.',()=>{lastReceipt=null;saveSession();act('reset_votes',{},'Votes and ledger cleared.')})}
+function factoryReset(){askConfirm('Factory reset?','Everything stored by VoteNex on the server will be deleted, including voters, candidates, settings and the admin login.',async()=>{await act('factory_reset');try{Object.keys(localStorage).filter(k=>k.startsWith('vn2_')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}location.reload()})}
+
+/* ---------- init ---------- */
+loadDB();buildQuiz();buildPriSliders();applyLook();
+const startPage=(location.hash||'').replace('#','');
+showPageEl(['home','vote','match','results','verify','account'].includes(startPage)?startPage:'home');
+lastPhase=updateClock();
+setInterval(tick,1000);
+refresh();setInterval(refresh,5000);
+</script>
+</body>
+</html>
